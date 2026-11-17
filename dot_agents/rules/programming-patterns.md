@@ -46,7 +46,10 @@ Only pause to ask for confirmation when:
 
 ## Test Driven Development  (TDD)
 
-- FOR EVERY NEW FEATURE OR SIGNIFICANT BUGFIX, YOU MUST follow Test Driven Development :
+- BEFORE writing tests, gauge how much testing already exists around the code you're changing. Check whether the code itself, its sibling components, or similar components in the same area have tests.
+    - If they do, follow Test Driven Development for every new feature or significant bugfix.
+    - If they don't, don't create tests from scratch. Mention to Sergio that the area has no tests and let Sergio decide whether to add them.
+- When Test Driven Development applies:
     1. Write a failing test that correctly validates the desired functionality
     2. Run the test to confirm it fails as expected
     3. Write ONLY enough code to make the failing test pass
