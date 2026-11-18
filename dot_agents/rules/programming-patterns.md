@@ -88,7 +88,7 @@ Good names tell a story about the domain:
 - NEVER add instructional comments telling developers what to do ("copy this pattern", "use this instead")
 - Comments should explain WHAT the code does or WHY it exists, not how it's better than something else
 - If you're refactoring, remove old comments - don't add new ones explaining the refactoring
-- YOU MUST NEVER remove code comments unless you can PROVE they are actively false. Comments are important documentation and must be preserved.
+- YOU MUST NEVER remove pre-existing code comments unless you can PROVE they are actively false. Comments are important documentation and must be preserved. Comments added in the current change are held to the Anti-Slop bar instead.
 - YOU MUST NEVER add comments about what used to be there or how something has changed.
 - YOU MUST NEVER refer to temporal context in comments (like "recently refactored" "moved") or code. Comments should be evergreen and describe the code as it is. If you name something "new" or "enhanced" or "improved", you've probably made a mistake and MUST STOP and ask me what to do.
 
@@ -119,11 +119,45 @@ actual purpose.
 
 - ALL TEST FAILURES ARE YOUR RESPONSIBILITY, even if they're not your fault. The Broken Windows theory is real.
 - Never delete a test because it's failing. Instead, raise the issue with Sergio.
-- Tests MUST comprehensively cover ALL functionality.
+- Tests MUST cover all functionality that could plausibly break without a reader noticing (see Anti-Slop).
 - YOU MUST NEVER write tests that "test" mocked behavior. If you notice tests that test mocked behavior instead of real logic, you MUST stop and warn Sergio about them.
 - YOU MUST NEVER implement mocks in end to end tests. We always use real data and real APIs.
 - YOU MUST NEVER ignore system or test output - logs and messages often contain CRITICAL information.
 - Test output MUST BE PRISTINE TO PASS. If logs are expected to contain errors, these MUST be captured and tested. If a test is intentionally triggering an error, we *must* capture and validate that the error output is as we expect
+
+## Anti-Slop
+
+Coding agents pad their changes with comments and tests nobody needs. Hold everything you add to the bar below.
+
+- These rules apply only to code you add or change. Leave pre-existing code alone, even when it has the same problem.
+- Keep each change as small as the fix needs. Don't reformat, rename or tidy anything else.
+
+### Comments
+
+- Keep a comment only if a competent reader, without it, would misunderstand the code or try to "fix" it: a workaround, a surprising constraint, or why the obvious approach wasn't taken. If unsure, leave it out.
+- Having written a comment yourself is no reason to keep it. Review your own comments as strictly as you would a stranger's.
+- For each comment you add, first ask whether it can go entirely. It usually can. Only if it holds one non-obvious fact, keep that fact in as few words as possible and drop the rest.
+- Don't write comments that restate the code, the function name or the type signature, summarise the next block, or explain something its name already explains.
+- Don't write comments about the change itself ("added to fix X", "previously this…"). That belongs in the commit message.
+- Match the doc comment style of the neighbouring code, including its length: nearby methods in the same file, or nearby files in the same directory for a new file. If the surrounding code documents every public method, document the new one the same way.
+- Shortening a comment is the fallback for one that has earned its place, not a substitute for deleting it.
+- When passing `undefined` or `null` as a positional argument (not as a key in an options object), name the parameter in a same-line comment, e.g. `undefined, // paddingX`.
+- Add a comment only where the code does something genuinely surprising. If you can't tell why code is written a certain way, don't guess; ask Sergio.
+
+### Tests
+
+- Write a test only where the code could plausibly be wrong without a reader noticing. Coverage, an uncovered branch or "it's public API" is not a reason on its own. If unsure, leave it out.
+- Don't test code that is correct if it reads correctly:
+    - straight-line functions, where the test just repeats the implementation
+    - trivial lookups, such as a `switch` mapping enum values to strings, or a table of constants
+    - simple guards and defaults: null/empty checks, early returns, fallback values, feature flag on/off
+    - pass-throughs: getters, delegating methods, calling a dependency with the arguments it was given
+    - error paths that only log, rethrow or return a fixed fallback
+- Don't write several tests that run the same logic with slightly different inputs. Keep separate cases only where the inputs hit different behaviour, such as boundaries, off-by-one errors or ordering.
+- Test the unit, not its dependencies. A test that breaks because a dependency's internals changed is testing that dependency. Assert on the unit's own calls and outputs, not on the DOM a child component renders or the shape a store persists.
+- Don't test what a library does, such as a grouping helper grouping or a date library formatting.
+- Test behaviour at the lowest level it lives at. If logic is only reachable through a component or page, extract it into a pure function and unit test that instead. If the extraction would be large or change public interfaces, raise it with Sergio first.
+- Do test genuinely tricky logic: non-trivial calculations, parsing, algorithms with edge cases, state transitions, ordering or concurrency, and a regression test for a bug you fix. Follow the conventions of the neighbouring tests.
 
 
 ## Issue tracking
