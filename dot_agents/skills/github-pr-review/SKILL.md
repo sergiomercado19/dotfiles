@@ -1,7 +1,7 @@
 ---
 name: github-pr-review
 description: Review code changes on a pull request as a senior staff engineer. Check for correctness, performance, security, design quality, and more. Provide specific, actionable feedback with file names, line numbers, explanations, and proposed fixes. Use when asked to review a pull request, code changes, or diffs with an expert eye for detail and quality.
-argument-hint: "[github-pr-link]"
+argument-hint: "[github-pr-link] [humans|agents?]"
 ---
 
 # GitHub PR Review
@@ -12,9 +12,13 @@ Review the code as a super-genius, mega-brained senior staff engineer. Be specif
 
 ## Steps to Review
 
-1. Navigate to the local clone of the repository the GitHub PR link ($0) belongs to, and make sure you have the latest main branch: `git checkout main && git pull`.
+1. Navigate to the local clone of the repository the GitHub PR link ($0) belongs to, and make sure you have the latest default branch (`main` or `master`, depending on the repo):
+   ```bash
+   DEFAULT_BRANCH=$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)
+   git checkout "$DEFAULT_BRANCH" && git pull
+   ```
 2. Check out the PR branch from the GitHub PR link ($0).
-3. Get the full diff of the current branch against main (or the target branch) from the GitHub PR link ($0).
+3. Get the full diff of the current branch against the PR's target branch (`gh pr view $0 --json baseRefName --jq .baseRefName`), which is usually the default branch.
 4. For each changed file, review the changes in context. Don't just look at the diff — understand how the changed code fits into the file and the codebase as a whole.
 5. For each issue you find, note the file name and line number, explain why it's a problem, and propose a specific fix.
 
@@ -73,11 +77,24 @@ Review the code as a super-genius, mega-brained senior staff engineer. Be specif
 
 ## Output format
 
-Produce a numbered list of findings grouped into three priority tiers:
+Write the review for one of two readers, using its template:
 
-**P0 — High (bugs, security, data loss, crashes)**
-**P1 — Medium (performance, error handling, design issues)**
-**P2 — Low (style, naming, minor improvements)**
+| Tone | Template | Use for |
+|---|---|---|
+| `humans` | `templates/review-for-humans.md` | Reading in the terminal or chat, and deciding what to do next |
+| `agents` | `templates/review-for-agents.md` | A PR comment the author can point an AI agent at to close the gaps later |
 
-For each finding: state the file + location, the problem, why it matters, and a suggested fix.
-At the end, give a brief overall summary and a ship/don't-ship recommendation.
+Take the tone from the second argument ($1). If it isn't given, ask which one before writing.
+
+Follow the template's structure and the tone notes in its leading comment, and leave the comment
+out of the review itself. Both templates group findings by priority:
+
+- **P0 / before merge:** bugs, security, data loss, crashes
+- **P1:** performance, error handling, design issues
+- **P2:** style, naming, minor improvements
+
+Every finding states the file and location, the problem, why it matters, and a suggested fix. End
+the `humans` review with a brief summary and a ship/don't-ship recommendation, and end the `agents`
+review with its Definition of done.
+
+Only post a review to GitHub when asked to.
