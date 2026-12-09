@@ -98,3 +98,50 @@ the `humans` review with a brief summary and a ship/don't-ship recommendation, a
 review with its Definition of done.
 
 Only post a review to GitHub when asked to.
+
+## Posting `humans` findings as pending inline comments
+
+After writing a `humans` review, use AskUserQuestion to ask whether to post the findings to the
+PR as pending inline comments. Options: post all findings, post only the ones they pick (then ask
+which, by number), or don't post. Skip this for the `agents` tone.
+
+If they say yes, create one pending review holding all the chosen comments. A review created
+without an `event` stays pending: only its author can see it, and they submit it from the PR's
+"Files changed" tab on GitHub. Never submit it yourself.
+
+1. GitHub allows one pending review per user per PR. Check for an existing one first:
+   ```bash
+   gh api "repos/{owner}/{repo}/pulls/<number>/reviews" \
+     --jq '.[] | select(.state == "PENDING") | .id'
+   ```
+   If one exists, stop and ask whether to add to it from the GitHub UI or delete it
+   (`gh api -X DELETE repos/{owner}/{repo}/pulls/<number>/reviews/<id>`) and create a fresh one.
+2. Anchor each comment on the line it's about. GitHub only accepts lines inside the PR's diff
+   hunks:
+   - `path`: repo-relative file path.
+   - `line`: the line number in the file. Use `side: "RIGHT"` for added or unchanged lines and
+     `side: "LEFT"` for deleted lines.
+   - For a range, also set `start_line` and `start_side`.
+   - A finding that can't be anchored inside the diff, such as a missing test file or a
+     PR-wide concern, goes in the review `body` instead.
+3. Write each comment `body` for the PR author, not the person who asked for the review: start
+   with the priority (`**P0:**`, `**P1:**` or `**P2:**`), then the problem, why it matters and
+   the fix, keeping any snippet. Drop the review's finding numbers, since they mean nothing on
+   GitHub. Use a ```` ```suggestion ```` block when the fix replaces the anchored lines exactly.
+4. Write the payload to a JSON file in the scratchpad directory and post it in one call:
+   ```bash
+   gh api -X POST "repos/{owner}/{repo}/pulls/<number>/reviews" --input review.json
+   ```
+   ```json
+   {
+     "commit_id": "<head SHA from gh pr view <number> --json headRefOid --jq .headRefOid>",
+     "body": "<findings that couldn't be anchored, or empty>",
+     "comments": [
+       { "path": "web/src/foo.ts", "line": 42, "side": "RIGHT", "body": "**P1:** ..." }
+     ]
+   }
+   ```
+   Leave `event` out. If GitHub rejects a comment's position (HTTP 422), move that finding into
+   `body` and retry rather than dropping it.
+5. Give the user the PR's "Files changed" link and say how many comments are pending and which
+   findings went in the review body.

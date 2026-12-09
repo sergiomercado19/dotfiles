@@ -11,7 +11,8 @@ or chat, and deciding what to do next.
   specific fix, with a snippet when it is clearer than prose.
 - Say when a finding is a judgement call or a decision that belongs to someone else.
 - Leave out empty tiers. Don't pad a tier to make it look balanced.
-- End with a short summary and a clear ship / don't-ship call, then offer the next step.
+- End with a short summary and a clear ship / don't-ship call. The offer to post the findings
+  as pending inline comments comes after the review, as a question (see SKILL.md).
 -->
 
 # PR #<number> review: <short description of the change>
@@ -49,5 +50,3 @@ working tree to do the review, such as a checkout, and that it was put back.>
 
 **Recommendation: <ship / ship after #N / don't ship yet>.** <What has to happen first, by item
 number.>
-
-<Offer the next step, for example posting the findings as a PR comment.>
